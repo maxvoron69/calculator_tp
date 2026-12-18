@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плата за технологическое присоединение — калькулятор СТС-2027 (Воронежская область)</title>
+<style>
+  :root{
+    --ink:#161a22; --muted:#4c5566; --line:#d8dde6; --bg:#eef1f6; --card:#ffffff;
+    --accent:#0b3f8f; --accent-soft:#e7eefb; --accent2:#155abf;
+    --err:#b3261e; --err-bg:#fdf1f0; --focus:#ff8a00;
+  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:240px}
+  summary, .rate, fieldset.catbox{scroll-margin-top:240px}
+  body{
+    margin:0; color:var(--ink); background:var(--bg); line-height:1.45;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 16px 330px 16px}
+
+  /* ── Шапка ─────────────────────────────────────────────── */
+  header.masthead{
+    background:linear-gradient(135deg,#0a3a86 0%,#155abf 78%,#2f74d6 100%);
+    color:#fff; padding:30px 16px 26px;
+  }
+  .masthead .wrap{padding:0 16px}
+  h1{
+    margin:0; font-size:clamp(23px,3.6vw,36px); line-height:1.16;
+    letter-spacing:.2px; font-weight:800; text-wrap:balance;
+  }
+  .masthead .sub{margin:10px 0 0;color:#dfe9ff;font-size:clamp(13px,1.4vw,15.5px);max-width:78ch}
+  .masthead .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;
+  }
+
+  /* ── Панель результата ─────────────────────────────────── */
+  .result{
+    position:sticky; top:10px; z-index:20; margin:14px 0 18px;
+    background:var(--card); border:2px solid var(--accent); border-radius:14px;
+    box-shadow:0 8px 24px rgba(10,48,110,.16); padding:14px 18px 12px;
+  }
+  .result .label{
+    font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 6px;
+  }
+  .total{
+    margin:0; font-size:clamp(17px,2.4vw,25px); line-height:1.3; color:var(--ink);
+  }
+  .total .num{
+    font-size:clamp(21px,3.2vw,33px); font-weight:800; color:var(--accent);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .total .vatnum{
+    font-size:clamp(17px,2.5vw,26px); font-weight:800; color:#6a2fb8;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .sumline{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+  .sumline .num{font-variant-numeric:tabular-nums;font-weight:700;color:#333c4d}
+  .result .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+  button.reset{
+    font:inherit; font-weight:700; cursor:pointer; color:var(--accent);
+    background:#fff; border:2px solid var(--accent); border-radius:10px;
+    padding:9px 18px; min-height:44px;
+  }
+  button.reset:hover{background:var(--accent-soft)}
+  button.docx{
+    font:inherit; font-weight:700; cursor:pointer; color:#fff;
+    background:var(--accent); border:2px solid var(--accent); border-radius:10px;
+    padding:9px 18px; min-height:44px;
+  }
+  button.docx:hover{background:var(--accent2)}
+  button.docx:disabled{opacity:.45; cursor:not-allowed}
+  .docxmsg{margin:6px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+  .errbox{color:var(--err)}
+  .errbox .headline{font-weight:800;margin:2px 0 6px;font-size:16.5px}
+  .errbox ul{margin:0;padding-left:20px;max-height:170px;overflow:auto}
+  .errbox li{margin:3px 0;font-size:14.5px}
+  .errbox .note{color:var(--muted);font-weight:500;font-size:13.5px;margin-top:8px}
+  [hidden]{display:none !important}
+
+  /* ── Категория надёжности ──────────────────────────────── */
+  fieldset.catbox{
+    border:1px solid var(--line); background:var(--card); border-radius:12px;
+    padding:12px 16px 14px; margin:0 0 14px;
+  }
+  fieldset.catbox legend{font-weight:800;padding:0 6px;font-size:16px}
+  .catopts{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .catopts label{
+    display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);
+    border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:44px;
+  }
+  .catopts label:hover{border-color:var(--accent2)}
+  .catopts input{width:19px;height:19px;accent-color:var(--accent)}
+  .cathint{margin:10px 0 0;color:var(--muted);font-size:14px}
+
+  /* ── Поиск ─────────────────────────────────────────────── */
+  .search{margin:0 0 14px}
+  .search input{
+    width:100%; font:inherit; padding:11px 14px; border:1.5px solid #9aa5b5;
+    border-radius:10px; background:#fff;
+  }
+  .search input::placeholder{color:#8b94a5}
+
+  /* ── Группы ставок ─────────────────────────────────────── */
+  details.group{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    margin:10px 0; overflow:hidden;
+  }
+  details.group > summary{
+    cursor:pointer; list-style:none; padding:13px 16px; display:flex;
+    align-items:baseline; gap:10px; flex-wrap:wrap;
+  }
+  details.group > summary > *{pointer-events:none}
+  details.group > summary::-webkit-details-marker{display:none}
+  details.group > summary::before{
+    content:"▸"; color:var(--accent2); font-size:15px; transition:transform .15s;
+  }
+  details.group[open] > summary::before{transform:rotate(90deg)}
+  .gtitle{font-weight:800;font-size:16px}
+  .gunit{color:var(--muted);font-size:13.5px}
+  .gcount{
+    margin-left:auto; background:#eef1f6; border-radius:999px; padding:2px 10px;
+    color:var(--muted); font-size:12.5px; white-space:nowrap;
+  }
+  .gname{color:var(--accent);font-weight:800;font-size:19px}
+
+  .rate{
+    display:grid; grid-template-columns:minmax(215px,1fr) 165px 200px;
+    grid-template-areas:"meta price qty" "desc desc desc" "rowerr rowerr rowerr";
+    gap:4px 14px; padding:10px 16px 12px; border-top:1px solid var(--line); align-items:center;
+  }
+  .rate:first-of-type{border-top:none}
+  .rate .meta{grid-area:meta;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rate input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none;cursor:pointer}
+  .rate .pick{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:28px;
+  }
+  .rate .pick:hover .code{text-decoration:underline}
+  .code{font-weight:800;color:var(--accent);white-space:nowrap}
+  .volt{
+    display:inline-block;background:var(--accent-soft);color:#11407e;border-radius:999px;
+    padding:1px 9px;font-size:12.5px;white-space:nowrap;font-weight:600;
+  }
+  .volt.vatbadge{background:#fdf3e3;color:#8a5a00;border-color:#e6c98a}
+  .desc{grid-area:desc;color:#39414f;font-size:13.5px;margin-top:2px}
+  .price{
+    grid-area:price;text-align:right;font-variant-numeric:tabular-nums;
+    white-space:nowrap;font-weight:700;
+  }
+  .price small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+  .qtywrap{grid-area:qty;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+  .qtywrap .unit{color:var(--muted);font-size:13px;white-space:nowrap}
+  input.qty{
+    width:108px; flex:none; padding:8px 10px; border:1.5px solid #9aa5b5; border-radius:8px;
+    font:inherit; font-size:15.5px; text-align:right; font-variant-numeric:tabular-nums;
+    background:#fff; min-height:40px;
+  }
+  input.qty:disabled{background:#f0f2f6;color:#98a0af}
+  input.qty.invalid{border-color:var(--err);border-width:2px;background:var(--err-bg)}
+  .rowerr{grid-area:rowerr;color:var(--err);font-size:13px;font-weight:600;margin:2px 0 0}
+  .x2{
+    display:none;background:var(--err);color:#fff;border-radius:6px;
+    padding:0 6px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:1px;
+  }
+  body.cat2 .rate.gC3 .x2{display:inline-block}
+
+  /* видимый фокус для клавиатуры */
+  a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,label:focus-within{
+    outline:3px solid var(--focus); outline-offset:2px; border-radius:6px;
+  }
+
+  /* ── Примечание ────────────────────────────────────────── */
+  footer.note{
+    margin-top:22px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--line);
+    padding-top:14px;
+  }
+  footer .formula{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;color:#333c4d;overflow-wrap:anywhere}
+
+  @media (max-width:740px){
+    .rate{
+      grid-template-columns:1fr auto;
+      grid-template-areas:"meta price" "desc desc" "rowerr rowerr" "qty qty";
+    }
+    .qtywrap{justify-content:flex-start;margin-top:4px}
+    input.qty{width:100%;max-width:220px}
+    .desc{margin-top:4px}
+    .price{text-align:right}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Калькулятор платы за&nbsp;технологическое присоединение к&nbsp;электрическим сетям</h1>
+    <p class="sub">Стандартизированные тарифные ставки (СТС) на 2027 год для территориальных сетевых
+      организаций Воронежской области — приказ Минтарифов ВО от 27.11.2026 № 55/1 (зарегистрирован 04.12.2026 № 1516)</p>
+    <div class="chips">
+      <span class="chip">Ставки — без НДС</span>
+      <span class="chip">Итог увеличивается на НДС 22%</span>
+      <span class="chip">Период: 01.01.2027 – 31.12.2027</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Результат / ошибки -->
+  <section class="result" id="resultPanel" aria-live="polite">
+    <p class="label">Результат расчёта</p>
+
+    <div id="okBox">
+      <p class="total">
+        Рассчитанная плата за технологическое присоединение составляет
+        <span class="num" id="totalNum">0,00</span> руб.,
+        в&nbsp;том числе НДС-22% <span class="vatnum" id="vatNum">0,00</span> руб.
+      </p>
+      <p class="sumline">Сумма по ставкам (без НДС): <span class="num" id="sumNum">0,00</span> руб.</p>
+      <p class="sumline" id="wvLine" hidden>в том числе по льготной ставке С0 (с учётом НДС): <span class="num" id="wvNum">0,00</span> руб.</p>
+      <p class="sumline" id="modeLine" hidden></p>
+    </div>
+
+    <div id="errBox" class="errbox" hidden>
+      <p class="headline">Введены недопустимые значения — прежний результат очищен</p>
+      <ul id="errList"></ul>
+      <p class="note">Исправьте выделенные поля — расчёт появится автоматически.</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="docx" id="docxBtn">Расчет готов</button>
+      <button type="button" class="reset" id="resetBtn">Сбросить расчёт</button>
+    </div>
+    <p class="docxmsg" id="docxMsg" role="status"></p>
+  </section>
+
+  <!-- Категория надёжности -->
+  <fieldset class="catbox">
+    <legend>Категория надёжности технологического присоединения</legend>
+    <div class="catopts">
+      <label><input type="radio" name="cat" value="3" checked> 3 — расчёт по формуле</label>
+      <label><input type="radio" name="cat" value="2"> 2 — ставки С3 умножаются на 2</label>
+    </div>
+    <p class="cathint" id="catHint">При категории 3 расчёт ведётся в соответствии с формулой.
+      Выберите категорию 2 — и каждая выбранная ставка группы С3 будет автоматически умножена на 2.</p>
+  </fieldset>
+
+  <!-- Поиск ставки -->
+  <div class="search">
+    <input type="search" id="filter" placeholder="Найти ставку: код (например, С3.1.2.2.3.1), напряжение или описание…"
+           aria-label="Поиск ставки по коду, напряжению или описанию">
+  </div>
+
+  <main id="groups"></main>
+
+  <footer class="note">
+    <p>Формулы платы (приложение № 2 к приказу):
+      <span class="formula">P = C1 + C8·n + Σ(C2i·L2i) + Σ(C3i·L3i) + C4·n4 + C5·N5 + C7·N7</span>.
+      Отметьте нужные ставки и проставьте количество единиц (км, шт., кВт, точки учёта);
+      ставки «за одно присоединение» входят в расчёт однократно.</p>
+    <p>Стандартизированные ставки C1–C8 указаны в ценах периода регулирования и без учёта НДС;
+      итоговая плата увеличивается на НДС 22% и округляется до двух знаков после запятой.
+      Льготные ставки C0 (пункт 3 приказа) утверждены <b>с учётом НДС-22%</b> и на 1,22 не умножаются.
+      <b>Ставки С0 рассчитываются отдельно:</b> не суммируются со ставками С1–С8 и между собой —
+      в расчёте участвует только одна льготная ставка. Пределы мощности: С0.1.1, С0.1.2 и С0.2 — до 15 кВт,
+      С0.1.3 — до 150 кВт.</p>
+  </footer>
+
+</div>
+
+<script>
+'use strict';
+
+/* ══ Стандартизированные тарифные ставки, приказ Минтарифов ВО от 27.11.2026 № 55/1 ══
+   kop — ставка в копейках (точно, без плавающей точки); unit: once|km|pcs|kw|point     */
+
+const GROUPS = {
+  C0:{name:'C0', title:'Льготное технологическое присоединение (пункт 3 приказа)', unit:'руб. за 1 кВт · с учётом НДС · одна ставка, без суммирования'},
+  C1:{name:'C1', title:'За одно присоединение',                    unit:'руб. за одно присоединение', open:false},
+  C2:{name:'C2', title:'Воздушные линии электропередачи',          unit:'руб. за 1 км'},
+  C3:{name:'C3', title:'Кабельные линии электропередачи',          unit:'руб. за 1 км · при категории 2 ×2'},
+  C4:{name:'C4', title:'Пункты секционирования (реклоузеры, разъединители)', unit:'руб. за 1 шт.'},
+  C5:{name:'C5', title:'Трансформаторные подстанции (кроме РТП) до 35 кВ',   unit:'руб. за 1 кВт'},
+  C8:{name:'C8', title:'Пункты коммерческого учёта',               unit:'руб. за 1 точку учёта'}
+};
+
+const RATES = [
+/* ── C0. Льготное технологическое присоединение (пункт 3 приказа) ──
+   ВАЖНО: ставки утверждены С УЧЁТОМ НДС-22% (vat:true) — на 1,22 повторно не умножаются.
+   Ставки С0 рассчитываются отдельно: не суммируются со ставками С1–С8 и между собой.
+   max — предел присоединяемой мощности в кВт (С0.1.1/С0.1.2/С0.2 — 15, С0.1.3 — 150). */
+{g:'C0', code:'С0.1.1', volt:'подп. «а», абз. 1', unit:'kw', kop:840000, vat:true, max:15,
+ desc:'Объекты микрогенерации заявителей — физических лиц, в том числе за одновременное технологическое присоединение их энергопринимающих устройств: максимальная мощность до 15 кВт включительно (с учётом ранее присоединённых в данной точке присоединения), бытовые и иные нужды без предпринимательской деятельности, электроснабжение по одному источнику, третья категория надёжности, 0,4 кВ и ниже, расстояние до ближайшей сети до 300 м в городах и посёлках городского типа и до 500 м в сельской местности'},
+{g:'C0', code:'С0.1.2', volt:'подп. «а», абз. 2', unit:'kw', kop:840000, vat:true, max:15,
+ desc:'Энергопринимающие устройства заявителей — физических лиц: максимальная мощность до 15 кВт включительно (с учётом ранее присоединённых в данной точке присоединения), используются для бытовых и иных нужд, не связанных с предпринимательской деятельностью, электроснабжение по одному источнику, третья категория надёжности, 0,4 кВ и ниже, расстояние до ближайшей сети до 300 м в городах и посёлках городского типа и до 500 м в сельской местности'},
+{g:'C0', code:'С0.1.3', volt:'подп. «а», абз. 3', unit:'kw', kop:840000, vat:true, max:150,
+ desc:'Объекты микрогенерации заявителей — юридических лиц или ИП, а также одновременное технологическое присоединение объектов микрогенерации и энергопринимающих устройств: максимальная мощность до 150 кВт включительно (с учётом ранее присоединённых), третья категория надёжности, 0,4 кВ и ниже, расстояние до существующих объектов электросетевого хозяйства не более 200 м в городах и посёлках городского типа и не более 300 м в сельской местности'},
+{g:'C0', code:'С0.2', volt:'подп. «б»', unit:'kw', kop:138925, vat:true, max:15,
+ desc:'Льготная ставка для заявителей — физических лиц мощностью до 15 кВт включительно (третья категория надёжности, 0,4 кВ и ниже, до 300/500 м) при заключении договора членом малоимущей семьи (одиноко проживающим гражданином) с доходом ниже прожиточного минимума, а также ветеранами (ст. 14–16, 18, 21 ФЗ «О ветеранах»), инвалидами (ст. 17 ФЗ-181), лицами, подвергшимися радиационному воздействию (Чернобыль, Семипалатинск, ПО «Маяк»), многодетными семьями (Указ Президента № 63)'},
+
+/* ── C1. За одно присоединение ── */
+{g:'C1', code:'С1',       volt:'абз. 6 п. 24 МУ',  unit:'once', kop:724139,
+ desc:'Мероприятия по п. 16 Методических указаний (кроме подпункта «б»), включая подготовку и выдачу технических условий и выдачу уведомления об обеспечении возможности присоединения'},
+{g:'C1', code:'С1',       volt:'абз. 7 п. 24 МУ',  unit:'once', kop:804413,
+ desc:'Мероприятия по п. 16 Методических указаний (кроме подпункта «б»), включая подготовку и выдачу технических условий и проверку выполнения технических условий'},
+{g:'C1', code:'С1.1',     volt:'ТУ',               unit:'once', kop:428176,
+ desc:'Подготовка и выдача сетевой организацией технических условий заявителю'},
+{g:'C1', code:'С1.2.1',   volt:'абз. 6 п. 24 МУ',  unit:'once', kop:295963,
+ desc:'Выдача уведомления об обеспечении сетевой организацией возможности присоединения к электрическим сетям'},
+{g:'C1', code:'С1.2.2',   volt:'абз. 7 п. 24 МУ',  unit:'once', kop:376237,
+ desc:'Проверка выполнения заявителем технических условий'},
+
+/* ── C2. Воздушные линии, руб./км ── */
+{g:'C2', code:'С2.3.1.3.1.1', volt:'1–20 кВ', unit:'km', kop:400696105,
+ desc:'ВЛ на железобетонных опорах, изолированный сталеалюминиевый провод, сечение до 50 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.3.2.1', volt:'1–20 кВ', unit:'km', kop:442391508,
+ desc:'ВЛ на железобетонных опорах, изолированный сталеалюминиевый провод, сечение от 50 до 100 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.4.1.1', volt:'0,4 кВ и ниже', unit:'km', kop:125126875,
+ desc:'ВЛ на железобетонных опорах, изолированный алюминиевый провод, сечение до 50 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.4.1.1', volt:'1–20 кВ', unit:'km', kop:173602753,
+ desc:'ВЛ на железобетонных опорах, изолированный алюминиевый провод, сечение до 50 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.4.2.1', volt:'0,4 кВ и ниже', unit:'km', kop:268684365,
+ desc:'ВЛ на железобетонных опорах, изолированный алюминиевый провод, сечение от 50 до 100 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.4.2.1', volt:'1–20 кВ', unit:'km', kop:363963643,
+ desc:'ВЛ на железобетонных опорах, изолированный алюминиевый провод, сечение от 50 до 100 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.1.4.3.1', volt:'0,4 кВ и ниже', unit:'km', kop:137591160,
+ desc:'ВЛ на железобетонных опорах, изолированный алюминиевый провод, сечение от 100 до 200 мм² включительно, одноцепные'},
+{g:'C2', code:'С2.3.2.3.2.1', volt:'1–20 кВ', unit:'km', kop:267940712,
+ desc:'ВЛ на железобетонных опорах, неизолированный сталеалюминиевый провод, сечение от 50 до 100 мм² включительно, одноцепные'},
+
+/* ── C3. Кабельные линии, руб./км (×2 при категории 2) ── */
+{g:'C3', code:'С3.1.1.1.2.1', volt:'0,4 кВ и ниже', unit:'km', kop:147720460,
+ desc:'КЛ в траншеях, одножильные с резиновой или пластмассовой изоляцией, сечение от 50 до 100 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.1.1.5.3', volt:'1–10 кВ', unit:'km', kop:339279286,
+ desc:'КЛ в траншеях, одножильные с резиновой или пластмассовой изоляцией, сечение от 250 до 300 мм² включительно, три кабеля в траншее'},
+{g:'C3', code:'С3.1.1.1.7.5', volt:'1–10 кВ', unit:'km', kop:385206431,
+ desc:'КЛ в траншеях, одножильные с пластмассовой изоляцией, сечение от 400 до 500 мм² включительно, с количеством кабелей в траншее более четырех'},
+{g:'C3', code:'С3.1.2.1.1.1', volt:'0,4 кВ и ниже', unit:'km', kop:201338208,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение до 50 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.1.1.2', volt:'0,4 кВ и ниже', unit:'km', kop:178647561,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение до 50 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.1.3', volt:'0,4 кВ и ниже', unit:'km', kop:212580004,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение до 50 мм² включительно, три кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.1.4', volt:'0,4 кВ и ниже', unit:'km', kop:164224533,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение до 50 мм² включительно, четыре кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.2.1', volt:'0,4 кВ и ниже', unit:'km', kop:251976821,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 50 до 100 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.1.2.2', volt:'0,4 кВ и ниже', unit:'km', kop:465839250,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 50 до 100 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.3.1', volt:'0,4 кВ и ниже', unit:'km', kop:342143630,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.1.3.1', volt:'1–10 кВ', unit:'km', kop:389915929,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.1.3.2', volt:'0,4 кВ и ниже', unit:'km', kop:308605191,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.3.2', volt:'1–10 кВ', unit:'km', kop:366563366,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.3.3', volt:'0,4 кВ и ниже', unit:'km', kop:308180745,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, три кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.3.4', volt:'0,4 кВ и ниже', unit:'km', kop:405196101,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, четыре кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.4.1', volt:'0,4 кВ и ниже', unit:'km', kop:378165128,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 200 до 250 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.1.4.2', volt:'0,4 кВ и ниже', unit:'km', kop:331984257,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 200 до 250 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.4.4', volt:'0,4 кВ и ниже', unit:'km', kop:329055508,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 200 до 250 мм² включительно, четыре кабеля в траншее'},
+{g:'C3', code:'С3.1.2.1.4.5', volt:'0,4 кВ и ниже', unit:'km', kop:661656808,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 200 до 250 мм² включительно, с количеством кабелей в траншее более четырех'},
+{g:'C3', code:'С3.1.2.1.5.1', volt:'0,4 кВ и ниже', unit:'km', kop:577156950,
+ desc:'КЛ в траншеях, многожильные с резиновой или пластмассовой изоляцией, сечение от 250 до 300 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.2.2.1', volt:'1–10 кВ', unit:'km', kop:467071866,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 50 до 100 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.2.2.2', volt:'1–10 кВ', unit:'km', kop:307523118,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 50 до 100 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.2.3.1', volt:'1–10 кВ', unit:'km', kop:403883270,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 100 до 200 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.2.3.2', volt:'1–10 кВ', unit:'km', kop:428407924,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 100 до 200 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.1.2.2.4.1', volt:'1–10 кВ', unit:'km', kop:370250543,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 200 до 250 мм² включительно, один кабель в траншее'},
+{g:'C3', code:'С3.1.2.2.4.2', volt:'1–10 кВ', unit:'km', kop:436087284,
+ desc:'КЛ в траншеях, многожильные с бумажной изоляцией, сечение от 200 до 250 мм² включительно, два кабеля в траншее'},
+{g:'C3', code:'С3.6.1.1.2.3', volt:'1–10 кВ', unit:'km', kop:2642863348,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, одножильные с резиновой или пластмассовой изоляцией, сечение от 50 до 100 мм² включительно, три трубы в скважине'},
+{g:'C3', code:'С3.6.1.1.5.3', volt:'1–10 кВ', unit:'km', kop:1323587507,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, одножильные с резиновой или пластмассовой изоляцией, сечение от 250 до 300 мм² включительно, три трубы в скважине'},
+{g:'C3', code:'С3.6.2.1.1.1', volt:'0,4 кВ и ниже', unit:'km', kop:1497784830,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с резиновой или пластмассовой изоляцией, сечение до 50 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.1.3.1', volt:'0,4 кВ и ниже', unit:'km', kop:1138661397,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.1.3.1', volt:'1–10 кВ', unit:'km', kop:921977979,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.1.3.2', volt:'0,4 кВ и ниже', unit:'km', kop:1374988394,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с резиновой или пластмассовой изоляцией, сечение от 100 до 200 мм² включительно, две трубы в скважине'},
+{g:'C3', code:'С3.6.2.2.2.1', volt:'1–10 кВ', unit:'km', kop:1209649737,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 50 до 100 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.2.2.2', volt:'1–10 кВ', unit:'km', kop:1834219739,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 50 до 100 мм² включительно, две трубы в скважине'},
+{g:'C3', code:'С3.6.2.2.3.1', volt:'1–10 кВ', unit:'km', kop:1761340447,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 100 до 200 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.2.3.2', volt:'1–10 кВ', unit:'km', kop:1219465125,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 100 до 200 мм² включительно, две трубы в скважине'},
+{g:'C3', code:'С3.6.2.2.4.1', volt:'1–10 кВ', unit:'km', kop:1370260649,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 200 до 250 мм² включительно, одна труба в скважине'},
+{g:'C3', code:'С3.6.2.2.4.2', volt:'1–10 кВ', unit:'km', kop:1349147531,
+ desc:'КЛ, прокладываемые методом горизонтального наклонного бурения, многожильные с бумажной изоляцией, сечение от 200 до 250 мм² включительно, две трубы в скважине'},
+
+/* ── C4. Пункты секционирования, руб./шт. ── */
+{g:'C4', code:'С4.1.3', volt:'1–20 кВ', unit:'pcs', kop:329349296,
+ desc:'Реклоузеры номинальным током от 250 до 500 А включительно'},
+{g:'C4', code:'С4.1.4', volt:'1–20 кВ', unit:'pcs', kop:290020210,
+ desc:'Реклоузеры номинальным током от 500 до 1000 А включительно'},
+{g:'C4', code:'С4.2.2', volt:'1–20 кВ', unit:'pcs', kop:17521172,
+ desc:'Линейные разъединители номинальным током от 100 до 250 А включительно'},
+{g:'C4', code:'С4.2.3', volt:'1–20 кВ', unit:'pcs', kop:13507625,
+ desc:'Линейные разъединители номинальным током от 250 до 500 А включительно'},
+
+/* ── C5. Трансформаторные подстанции (кроме РТП) до 35 кВ, руб./кВт ── */
+{g:'C5', code:'С5.1.1.1', volt:'10/0,4 кВ', unit:'kw', kop:4992825,
+ desc:'Однотрансформаторные подстанции мощностью до 25 кВА включительно, столбового/мачтового типа'},
+{g:'C5', code:'С5.1.1.2', volt:'10/0,4 кВ', unit:'kw', kop:4367416,
+ desc:'Однотрансформаторные подстанции мощностью до 25 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.2.1', volt:'10/0,4 кВ', unit:'kw', kop:1797097,
+ desc:'Однотрансформаторные подстанции мощностью от 25 до 100 кВА включительно, столбового/мачтового типа'},
+{g:'C5', code:'С5.1.2.2', volt:'6/0,4 кВ', unit:'kw', kop:2273822,
+ desc:'Однотрансформаторные подстанции мощностью от 25 до 100 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.2.2', volt:'10/0,4 кВ', unit:'kw', kop:1323271,
+ desc:'Однотрансформаторные подстанции мощностью от 25 до 100 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.3.1', volt:'10/0,4 кВ', unit:'kw', kop:1137264,
+ desc:'Однотрансформаторные подстанции мощностью от 100 до 250 кВА включительно, столбового/мачтового типа'},
+{g:'C5', code:'С5.1.3.2', volt:'6/0,4 кВ', unit:'kw', kop:832174,
+ desc:'Однотрансформаторные подстанции мощностью от 100 до 250 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.3.2', volt:'10/0,4 кВ', unit:'kw', kop:1175962,
+ desc:'Однотрансформаторные подстанции мощностью от 100 до 250 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.3.3', volt:'6/0,4 кВ', unit:'kw', kop:474437,
+ desc:'Однотрансформаторные подстанции мощностью от 100 до 250 кВА включительно, блочного типа'},
+{g:'C5', code:'С5.1.3.3', volt:'10/0,4 кВ', unit:'kw', kop:390584,
+ desc:'Однотрансформаторные подстанции мощностью от 100 до 250 кВА включительно, блочного типа'},
+{g:'C5', code:'С5.1.4.2', volt:'10/0,4 кВ', unit:'kw', kop:715713,
+ desc:'Однотрансформаторные подстанции мощностью от 250 до 400 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.5.1', volt:'10/0,4 кВ', unit:'kw', kop:237438,
+ desc:'Однотрансформаторные подстанции мощностью от 400 до 630 кВА включительно, столбового/мачтового типа'},
+{g:'C5', code:'С5.1.5.2', volt:'6/0,4 кВ', unit:'kw', kop:380940,
+ desc:'Однотрансформаторные подстанции мощностью от 400 до 630 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.1.5.2', volt:'10/0,4 кВ', unit:'kw', kop:592074,
+ desc:'Однотрансформаторные подстанции мощностью от 400 до 630 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.4.2', volt:'10/0,4 кВ', unit:'kw', kop:972087,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 250 до 400 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.5.2', volt:'6/0,4 кВ', unit:'kw', kop:140896,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 400 до 630 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.5.2', volt:'10/0,4 кВ', unit:'kw', kop:468176,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 400 до 630 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.7.2', volt:'6/0,4 кВ', unit:'kw', kop:716486,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 1000 до 1250 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.7.2', volt:'10/0,4 кВ', unit:'kw', kop:329046,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 1000 до 1250 кВА включительно, шкафного или киоскового типа'},
+{g:'C5', code:'С5.2.8.2', volt:'6/0,4 кВ', unit:'kw', kop:421472,
+ desc:'Двухтрансформаторные и более подстанции мощностью от 1250 до 1600 кВА включительно, шкафного или киоскового типа'},
+
+/* ── C8. Пункты коммерческого учёта, руб./точку учёта ── */
+{g:'C8', code:'С8.1.1', volt:'0,4 кВ и ниже', unit:'point', kop:2558446,
+ desc:'Средства коммерческого учёта электрической энергии (мощности), однофазные прямого включения'},
+{g:'C8', code:'С8.2.1', volt:'0,4 кВ и ниже', unit:'point', kop:3902951,
+ desc:'Средства коммерческого учёта электрической энергии (мощности), трёхфазные прямого включения'},
+{g:'C8', code:'С8.2.2', volt:'0,4 кВ и ниже', unit:'point', kop:4311776,
+ desc:'Средства коммерческого учёта электрической энергии (мощности), трёхфазные полукосвенного включения'},
+{g:'C8', code:'С8.2.3', volt:'1–20 кВ', unit:'point', kop:36600433,
+ desc:'Средства коммерческого учёта электрической энергии (мощности), трёхфазные косвенного включения'}
+];
+
+/* ── Единицы измерения и границы ── */
+const UNITS = {
+  once:  {short:'за одно присоединение', label:'',                      max:0,      dec:0},
+  km:    {short:'руб./км',               label:'Протяженность, км',     max:10,     dec:3},
+  pcs:   {short:'руб./шт.',              label:'Количество, шт.',       max:5,      dec:0},
+  kw:    {short:'руб./кВт',              label:'Мощность, кВт',         max:10000,  dec:2},
+  point: {short:'руб./точку учёта',      label:'Количество точек учёта',max:10,     dec:0}
+};
+
+/* ══ Построение страницы ══ */
+const groupsRoot = document.getElementById('groups');
+const rows = [];               // {rate, pick, qty, err, details}
+
+for (const gKey of Object.keys(GROUPS)) {
+  const g = GROUPS[gKey];
+  const list = RATES.map((r,i)=>({r,i})).filter(x=>x.r.g===gKey);
+
+  const det = document.createElement('details');
+  det.className = 'group'; det.dataset.g = gKey;
+  if (g.open) det.open = true;
+
+  const sum = document.createElement('summary');
+  sum.innerHTML =
+    '<span class="gname"></span><span class="gtitle"></span><span class="gunit"></span>' +
+    '<span class="gcount"></span>';
+  sum.querySelector('.gname').textContent  = g.name;
+  sum.querySelector('.gtitle').textContent = g.title;
+  sum.querySelector('.gunit').textContent  = g.unit;
+  sum.querySelector('.gcount').textContent = list.length + ' став.';
+  det.appendChild(sum);
+
+  for (const {r,i} of list) {
+    const u = UNITS[r.unit];
+    const row = document.createElement('div');
+    row.className = 'rate g' + gKey;
+
+    /* чекбокс + код + напряжение */
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const lab = document.createElement('label'); lab.className = 'pick';
+    const pick = document.createElement('input');
+    pick.type = 'checkbox'; pick.dataset.role = 'pick'; pick.dataset.i = i;
+    const code = document.createElement('span'); code.className = 'code'; code.textContent = r.code;
+    lab.append(pick, code);
+    meta.append(lab);
+    if (r.volt) { const v = document.createElement('span'); v.className = 'volt'; v.textContent = r.volt; meta.append(v); }
+    if (r.vat) { const v = document.createElement('span'); v.className = 'volt vatbadge'; v.textContent = 'с учётом НДС'; meta.append(v); }
+    if (r.unit !== 'once') { const x = document.createElement('span'); x.className = 'x2'; x.textContent = '×2 при кат. 2'; meta.append(x); }
+    row.append(meta);
+
+    /* описание */
+    const desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = r.desc;
+    row.append(desc);
+
+    /* ставка */
+    const price = document.createElement('div'); price.className = 'price';
+    price.append(document.createTextNode(fmtKop(r.kop) + ' \u00A0'));
+    const sm = document.createElement('small');
+    sm.textContent = u.short + (r.vat ? ' · с НДС' : '');
+    price.append(sm);
+    row.append(price);
+
+    /* количество */
+    if (r.unit === 'once') {
+      const q = document.createElement('div'); q.className = 'qtywrap';
+      const sp = document.createElement('span'); sp.className = 'unit';
+      sp.textContent = 'входит 1 раз при отметке';
+      q.append(sp); row.append(q);
+      rows[i] = {r, pick, qty:null, err:null, row, det};
+    } else {
+      const qw = document.createElement('div'); qw.className = 'qtywrap';
+      const qty = document.createElement('input');
+      qty.type = 'text'; qty.className = 'qty'; qty.value = '0';
+      qty.inputMode = 'decimal'; qty.autocomplete = 'off'; qty.dataset.role = 'qty'; qty.dataset.i = i;
+      qty.setAttribute('aria-label', u.label + ' — ставка ' + r.code + (r.volt ? ' (' + r.volt + ')' : ''));
+      const errId = 'err-' + i; qty.setAttribute('aria-describedby', errId);
+      const un = document.createElement('span'); un.className = 'unit';
+      un.textContent = r.unit === 'point' ? 'точка учёта' : (r.unit === 'km' ? 'км' : (r.unit === 'pcs' ? 'шт.' : 'кВт'));
+      qw.append(qty, un); row.append(qw);
+      const err = document.createElement('p'); err.className = 'rowerr'; err.id = errId; err.hidden = true;
+      row.append(err);
+      rows[i] = {r, pick, qty, err, row, det};
+    }
+
+    det.appendChild(row);
+  }
+  groupsRoot.appendChild(det);
+}
+
+/* ══ Форматирование: копейки → «1 671 748,02» ══ */
+function fmtKop(cents){ // cents > 0 (int/BigInt)
+  const s = String(cents).padStart(3,'0');
+  const int = s.slice(0,-2), frac = s.slice(-2);
+  return fmtInt(int) + ',' + frac;
+}
+function fmtInt(int){
+  let out = '';
+  for (let p = 0; p < int.length; p++){
+    if (p > 0 && (int.length - p) % 3 === 0) out += '\u00A0';
+    out += int[p];
+  }
+  return out;
+}
+
+/* ══ Разбор количества: «0,123» → милли-единицы (BigInt), или {error} ══ */
+function parseQty(raw, u){
+  const s = String(raw).trim().replace(/\s+/g,'');
+  if (s === '') return {milli:0n};
+  if (!/^\d*([.,]\d+)?$/.test(s) || s === '.' || s === '')
+    return {error:'введите неотрицательное число'};
+  const [int, frac=''] = s.replace(',', '.').split('.');
+  if (frac.length > u.dec)
+    return {error: u.dec === 0
+      ? 'дробные значения не допускаются — введите целое число'
+      : 'допускается не более ' + u.dec + ' знака(ов) после запятой'};
+  const milli = BigInt(int || '0') * 1000n + BigInt((frac + '000').slice(0,3));
+  if (milli > BigInt(u.max) * 1000n)
+    return {error:'значение должно быть в диапазоне от 0 до ' + fmtInt(String(u.max))};
+  return {milli};
+}
+
+/* ══ Расчёт ══ */
+function recalc(autoCheck, autoCheckIndex){
+  const cat2 = document.querySelector('input[name="cat"]:checked').value === '2';
+  document.body.classList.toggle('cat2', cat2);
+  document.getElementById('catHint').textContent = cat2
+    ? 'Категория 2: каждая выбранная ставка группы С3 автоматически умножается на 2 (коэффициент ×2).'
+    : 'Категория 3: расчёт ведётся в соответствии с формулой (ставки С3 без изменений).';
+
+  let Pv = 0n;              // ставки без НДС, в 1e-5 рубля (копейки × милли-единицы)
+  let Pw = 0n;              // льготные ставки С0, утверждённые С УЧЁТОМ НДС, в 1e-5 рубля
+  const errors = [];
+  let c0used = 0;           // сколько ставок С0 участвует в расчёте
+  let c0label = '';         // обозначение выбранной ставки С0 (для пояснения)
+  let stdUsed = false;      // участвует ли хотя бы одна ставка С1–С8
+
+  rows.forEach((cell, idx) => {
+    const r = cell.r;
+    const clearErr = () => {
+      if (cell.qty){
+        cell.qty.classList.remove('invalid'); cell.qty.removeAttribute('aria-invalid');
+        cell.err.hidden = true; cell.err.textContent = '';
+      }
+    };
+    if (r.unit === 'once'){
+      clearErr();
+      if (cell.pick.checked){
+        if (r.vat) Pw += BigInt(r.kop) * 1000n; else { Pv += BigInt(r.kop) * 1000n; stdUsed = true; }
+      }
+      return;
+    }
+    // индивидуальный предел мощности для льготных ставок (r.max), иначе — общий для единицы
+    const u = (r.max == null) ? UNITS[r.unit] : Object.assign({}, UNITS[r.unit], { max: r.max });
+    const res = parseQty(cell.qty.value, u);
+    if (res.error){
+      const where = r.code + (r.volt ? ' (' + r.volt + ')' : '') + ' — ' + UNITS[r.unit].label;
+      errors.push('Ставка ' + where + ': ' + res.error + '.');
+      cell.qty.classList.add('invalid'); cell.qty.setAttribute('aria-invalid','true');
+      cell.err.textContent = res.error; cell.err.hidden = false;
+      return;
+    }
+    clearErr();
+    // авто-отметка только для строки, в поле которой пользователь вводит количество
+    if (autoCheck && res.milli > 0n && !cell.pick.checked && String(idx) === String(autoCheckIndex)) cell.pick.checked = true;
+    if (cell.pick.checked && res.milli > 0n){
+      const mult = (cat2 && r.g === 'C3') ? 2n : 1n;
+      const add = BigInt(r.kop) * res.milli * mult;
+      if (r.vat){ Pw += add; c0used++; c0label = r.code + (r.volt ? ' (' + r.volt + ')' : ''); }
+      else { Pv += add; stdUsed = true; }
+    }
+  });
+
+  // Льготные ставки С0: одна ставка, отдельно от С1–С8
+  if (c0used > 1)
+    errors.push('Льготные ставки С0 не суммируются между собой: рассчитывается только одна льготная ставка. Оставьте в расчёте одну из них.');
+  if (c0used >= 1 && stdUsed)
+    errors.push('Льготные ставки С0 (' + c0label + ') не суммируются со ставками С1–С8: рассчитывается либо льготное технологическое присоединение по С0, либо по стандартизированным тарифным ставкам. Оставьте что-то одно.');
+
+  const okBox  = document.getElementById('okBox');
+  const errBox = document.getElementById('errBox');
+  if (errors.length){
+    okBox.hidden = true; errBox.hidden = false;      // прежний результат очищен
+    const ul = document.getElementById('errList');
+    ul.innerHTML = '';
+    for (const m of errors){ const li = document.createElement('li'); li.textContent = m; ul.append(li); }
+    syncDocxBtn(false, true);
+    return;
+  }
+  errBox.hidden = true; okBox.hidden = false;
+  document.getElementById('errList').innerHTML = '';   // список старых ошибок больше не актуален
+
+  // Итог = сумма по СТС (без НДС) × 1,22 + льготные ставки С0 (НДС уже внутри), округление до 2 знаков
+  const totalCent = (Pv * 122n + Pw * 100n + 50000n) / 100000n;
+  // НДС: 22% от части без НДС + НДС, встроенный в льготные ставки (22/122 от их суммы)
+  const vatCent   = ((Pv * 22n + 50000n) / 100000n) + ((Pw * 22n + 61000n) / 122000n);
+  const sumCents  = (Pv + 500n) / 1000n;              // сумма по ставкам без НДС, копейки
+  const wvCents   = (Pw + 500n) / 1000n;              // льготные ставки С0 (с НДС), копейки
+  document.getElementById('sumNum').textContent   = fmtKop(sumCents);
+  document.getElementById('totalNum').textContent = fmtKop(totalCent);
+  document.getElementById('vatNum').textContent   = fmtKop(vatCent);
+  const wvLine = document.getElementById('wvLine');
+  wvLine.hidden = Pw === 0n;
+  document.getElementById('wvNum').textContent    = fmtKop(wvCents);
+  const modeLine = document.getElementById('modeLine');
+  if (Pw > 0n){
+    modeLine.textContent = 'Льготный расчёт: применяется только ставка ' + c0label +
+      '. Ставки С1–С8 в этом расчёте не участвуют; НДС включён в ставку.';
+    modeLine.hidden = false;
+  } else {
+    modeLine.hidden = true;
+  }
+  syncDocxBtn(Pv > 0n || Pw > 0n, false);
+}
+
+/* ══ Документ .docx по образцу (приложение к договору) ══
+   Сборка OOXML + ZIP (метод STORE) прямо в браузере, без библиотек.
+   Разметка таблицы, стили и настройки страницы взяты из
+   «Образец итогого документа.docx» — форма воспроизводится как есть. */
+
+const DOC_OPEN = `<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" xmlns:cx2="http://schemas.microsoft.com/office/drawing/2015/10/21/chartex" xmlns:cx3="http://schemas.microsoft.com/office/drawing/2016/5/9/chartex" xmlns:cx4="http://schemas.microsoft.com/office/drawing/2016/5/10/chartex" xmlns:cx5="http://schemas.microsoft.com/office/drawing/2016/5/11/chartex" xmlns:cx6="http://schemas.microsoft.com/office/drawing/2016/5/12/chartex" xmlns:cx7="http://schemas.microsoft.com/office/drawing/2016/5/13/chartex" xmlns:cx8="http://schemas.microsoft.com/office/drawing/2016/5/14/chartex" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:aink="http://schemas.microsoft.com/office/drawing/2016/ink" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:oel="http://schemas.microsoft.com/office/2019/extlst" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du wp14">`;
+const DOCX_CT = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/webSettings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.webSettings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/><Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`;
+const DOCX_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+const DOCX_RELS_DOC = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings" Target="webSettings.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>`;
+const DOCX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<w:styles xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:asciiTheme="minorHAnsi" w:eastAsiaTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi" w:cstheme="minorBidi"/><w:kern w:val="2"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="ar-SA"/><w14:ligatures w14:val="standardContextual"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:latentStyles w:defLockedState="0" w:defUIPriority="99" w:defSemiHidden="0" w:defUnhideWhenUsed="0" w:defQFormat="0" w:count="376"><w:lsdException w:name="Normal" w:uiPriority="0" w:qFormat="1"/><w:lsdException w:name="heading 1" w:uiPriority="9" w:qFormat="1"/><w:lsdException w:name="heading 2" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 3" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 4" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 5" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 6" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 7" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 8" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="heading 9" w:semiHidden="1" w:uiPriority="9" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="index 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 6" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 7" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 8" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index 9" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 1" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 2" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 3" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 4" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 5" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 6" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 7" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 8" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="toc 9" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1"/><w:lsdException w:name="Normal Indent" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="footnote text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="annotation text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="header" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="footer" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="index heading" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="caption" w:semiHidden="1" w:uiPriority="35" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="table of figures" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="envelope address" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="envelope return" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="footnote reference" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="annotation reference" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="line number" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="page number" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="endnote reference" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="endnote text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="table of authorities" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="macro" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="toa heading" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Bullet" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Number" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Bullet 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Bullet 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Bullet 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Bullet 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Number 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Number 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Number 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Number 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Title" w:uiPriority="10" w:qFormat="1"/><w:lsdException w:name="Closing" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Signature" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Default Paragraph Font" w:semiHidden="1" w:uiPriority="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text Indent" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Continue" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Continue 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Continue 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Continue 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="List Continue 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Message Header" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Subtitle" w:uiPriority="11" w:qFormat="1"/><w:lsdException w:name="Salutation" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Date" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text First Indent" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text First Indent 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Note Heading" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text Indent 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Body Text Indent 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Block Text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Hyperlink" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="FollowedHyperlink" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Strong" w:uiPriority="22" w:qFormat="1"/><w:lsdException w:name="Emphasis" w:uiPriority="20" w:qFormat="1"/><w:lsdException w:name="Document Map" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Plain Text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="E-mail Signature" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Top of Form" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Bottom of Form" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Normal (Web)" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Acronym" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Address" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Cite" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Code" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Definition" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Keyboard" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Preformatted" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Sample" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Typewriter" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="HTML Variable" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Normal Table" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="annotation subject" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="No List" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Outline List 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Outline List 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Outline List 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Simple 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Simple 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Simple 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Classic 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Classic 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Classic 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Classic 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Colorful 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Colorful 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Colorful 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Columns 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Columns 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Columns 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Columns 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Columns 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 6" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 7" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid 8" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 4" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 5" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 6" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 7" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table List 8" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table 3D effects 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table 3D effects 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table 3D effects 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Contemporary" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Elegant" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Professional" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Subtle 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Subtle 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Web 1" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Web 2" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Web 3" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Balloon Text" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Table Grid" w:uiPriority="39"/><w:lsdException w:name="Table Theme" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Placeholder Text" w:semiHidden="1"/><w:lsdException w:name="No Spacing" w:uiPriority="1" w:qFormat="1"/><w:lsdException w:name="Light Shading" w:uiPriority="60"/><w:lsdException w:name="Light List" w:uiPriority="61"/><w:lsdException w:name="Light Grid" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2" w:uiPriority="64"/><w:lsdException w:name="Medium List 1" w:uiPriority="65"/><w:lsdException w:name="Medium List 2" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3" w:uiPriority="69"/><w:lsdException w:name="Dark List" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading" w:uiPriority="71"/><w:lsdException w:name="Colorful List" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 1" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 1" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 1" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 1" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 1" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 1" w:uiPriority="65"/><w:lsdException w:name="Revision" w:semiHidden="1"/><w:lsdException w:name="List Paragraph" w:uiPriority="34" w:qFormat="1"/><w:lsdException w:name="Quote" w:uiPriority="29" w:qFormat="1"/><w:lsdException w:name="Intense Quote" w:uiPriority="30" w:qFormat="1"/><w:lsdException w:name="Medium List 2 Accent 1" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 1" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 1" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 1" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 1" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 1" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 1" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 1" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 2" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 2" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 2" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 2" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 2" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 2" w:uiPriority="65"/><w:lsdException w:name="Medium List 2 Accent 2" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 2" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 2" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 2" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 2" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 2" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 2" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 2" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 3" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 3" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 3" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 3" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 3" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 3" w:uiPriority="65"/><w:lsdException w:name="Medium List 2 Accent 3" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 3" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 3" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 3" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 3" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 3" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 3" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 3" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 4" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 4" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 4" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 4" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 4" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 4" w:uiPriority="65"/><w:lsdException w:name="Medium List 2 Accent 4" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 4" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 4" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 4" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 4" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 4" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 4" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 4" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 5" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 5" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 5" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 5" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 5" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 5" w:uiPriority="65"/><w:lsdException w:name="Medium List 2 Accent 5" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 5" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 5" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 5" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 5" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 5" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 5" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 5" w:uiPriority="73"/><w:lsdException w:name="Light Shading Accent 6" w:uiPriority="60"/><w:lsdException w:name="Light List Accent 6" w:uiPriority="61"/><w:lsdException w:name="Light Grid Accent 6" w:uiPriority="62"/><w:lsdException w:name="Medium Shading 1 Accent 6" w:uiPriority="63"/><w:lsdException w:name="Medium Shading 2 Accent 6" w:uiPriority="64"/><w:lsdException w:name="Medium List 1 Accent 6" w:uiPriority="65"/><w:lsdException w:name="Medium List 2 Accent 6" w:uiPriority="66"/><w:lsdException w:name="Medium Grid 1 Accent 6" w:uiPriority="67"/><w:lsdException w:name="Medium Grid 2 Accent 6" w:uiPriority="68"/><w:lsdException w:name="Medium Grid 3 Accent 6" w:uiPriority="69"/><w:lsdException w:name="Dark List Accent 6" w:uiPriority="70"/><w:lsdException w:name="Colorful Shading Accent 6" w:uiPriority="71"/><w:lsdException w:name="Colorful List Accent 6" w:uiPriority="72"/><w:lsdException w:name="Colorful Grid Accent 6" w:uiPriority="73"/><w:lsdException w:name="Subtle Emphasis" w:uiPriority="19" w:qFormat="1"/><w:lsdException w:name="Intense Emphasis" w:uiPriority="21" w:qFormat="1"/><w:lsdException w:name="Subtle Reference" w:uiPriority="31" w:qFormat="1"/><w:lsdException w:name="Intense Reference" w:uiPriority="32" w:qFormat="1"/><w:lsdException w:name="Book Title" w:uiPriority="33" w:qFormat="1"/><w:lsdException w:name="Bibliography" w:semiHidden="1" w:uiPriority="37" w:unhideWhenUsed="1"/><w:lsdException w:name="TOC Heading" w:semiHidden="1" w:uiPriority="39" w:unhideWhenUsed="1" w:qFormat="1"/><w:lsdException w:name="Plain Table 1" w:uiPriority="41"/><w:lsdException w:name="Plain Table 2" w:uiPriority="42"/><w:lsdException w:name="Plain Table 3" w:uiPriority="43"/><w:lsdException w:name="Plain Table 4" w:uiPriority="44"/><w:lsdException w:name="Plain Table 5" w:uiPriority="45"/><w:lsdException w:name="Grid Table Light" w:uiPriority="40"/><w:lsdException w:name="Grid Table 1 Light" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 1" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 1" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 1" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 1" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 1" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 1" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 1" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 2" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 2" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 2" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 2" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 2" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 2" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 2" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 3" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 3" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 3" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 3" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 3" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 3" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 3" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 4" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 4" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 4" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 4" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 4" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 4" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 4" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 5" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 5" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 5" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 5" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 5" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 5" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 5" w:uiPriority="52"/><w:lsdException w:name="Grid Table 1 Light Accent 6" w:uiPriority="46"/><w:lsdException w:name="Grid Table 2 Accent 6" w:uiPriority="47"/><w:lsdException w:name="Grid Table 3 Accent 6" w:uiPriority="48"/><w:lsdException w:name="Grid Table 4 Accent 6" w:uiPriority="49"/><w:lsdException w:name="Grid Table 5 Dark Accent 6" w:uiPriority="50"/><w:lsdException w:name="Grid Table 6 Colorful Accent 6" w:uiPriority="51"/><w:lsdException w:name="Grid Table 7 Colorful Accent 6" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light" w:uiPriority="46"/><w:lsdException w:name="List Table 2" w:uiPriority="47"/><w:lsdException w:name="List Table 3" w:uiPriority="48"/><w:lsdException w:name="List Table 4" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 1" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 1" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 1" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 1" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 1" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 1" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 1" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 2" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 2" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 2" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 2" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 2" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 2" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 2" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 3" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 3" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 3" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 3" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 3" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 3" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 3" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 4" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 4" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 4" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 4" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 4" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 4" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 4" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 5" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 5" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 5" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 5" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 5" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 5" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 5" w:uiPriority="52"/><w:lsdException w:name="List Table 1 Light Accent 6" w:uiPriority="46"/><w:lsdException w:name="List Table 2 Accent 6" w:uiPriority="47"/><w:lsdException w:name="List Table 3 Accent 6" w:uiPriority="48"/><w:lsdException w:name="List Table 4 Accent 6" w:uiPriority="49"/><w:lsdException w:name="List Table 5 Dark Accent 6" w:uiPriority="50"/><w:lsdException w:name="List Table 6 Colorful Accent 6" w:uiPriority="51"/><w:lsdException w:name="List Table 7 Colorful Accent 6" w:uiPriority="52"/><w:lsdException w:name="Mention" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Smart Hyperlink" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Hashtag" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Unresolved Mention" w:semiHidden="1" w:unhideWhenUsed="1"/><w:lsdException w:name="Smart Link" w:semiHidden="1" w:unhideWhenUsed="1"/></w:latentStyles><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/><w:rsid w:val="00EF0D2F"/><w:rPr><w:rFonts w:eastAsiaTheme="minorEastAsia"/><w:lang w:val="ru-RU" w:eastAsia="ru-RU"/></w:rPr></w:style><w:style w:type="character" w:default="1" w:styleId="a0"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/><w:unhideWhenUsed/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style><w:style w:type="numbering" w:default="1" w:styleId="a2"><w:name w:val="No List"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/></w:style><w:style w:type="paragraph" w:customStyle="1" w:styleId="ConsPlusNormal"><w:name w:val="ConsPlusNormal"/><w:rsid w:val="00EF0D2F"/><w:pPr><w:widowControl w:val="0"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:adjustRightInd w:val="0"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:eastAsiaTheme="minorEastAsia" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:kern w:val="0"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ru-RU" w:eastAsia="ru-RU"/></w:rPr></w:style></w:styles>`;
+const DOCX_SETTINGS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<w:settings xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:sl="http://schemas.openxmlformats.org/schemaLibrary/2006/main" mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du"><w:zoom w:percent="100"/><w:proofState w:spelling="clean" w:grammar="clean"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/><w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="enableOpenTypeFeatures" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="doNotFlipMirrorIndents" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="differentiateMultirowTableHeaders" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="useWord2013TrackBottomHyphenation" w:uri="http://schemas.microsoft.com/office/word" w:val="0"/></w:compat><w:rsids><w:rsidRoot w:val="00E40BC6"/><w:rsid w:val="0007330C"/><w:rsid w:val="000D5C63"/><w:rsid w:val="000E67DE"/><w:rsid w:val="00145A93"/><w:rsid w:val="0017758C"/><w:rsid w:val="001B4886"/><w:rsid w:val="00207F7F"/><w:rsid w:val="002722B0"/><w:rsid w:val="002744A3"/><w:rsid w:val="002957E7"/><w:rsid w:val="002F1C8D"/><w:rsid w:val="00322AA9"/><w:rsid w:val="003318FD"/><w:rsid w:val="003B7A66"/><w:rsid w:val="003D4AA1"/><w:rsid w:val="003D7ED9"/><w:rsid w:val="004141FD"/><w:rsid w:val="0043106C"/><w:rsid w:val="00491B05"/><w:rsid w:val="004C1F13"/><w:rsid w:val="004C69FA"/><w:rsid w:val="0053089C"/><w:rsid w:val="00532A73"/><w:rsid w:val="00556C4F"/><w:rsid w:val="005615F2"/><w:rsid w:val="005804CE"/><w:rsid w:val="005F1043"/><w:rsid w:val="00625775"/><w:rsid w:val="006F08C0"/><w:rsid w:val="006F7EA6"/><w:rsid w:val="007154B0"/><w:rsid w:val="007F72FA"/><w:rsid w:val="00812C66"/><w:rsid w:val="008834BC"/><w:rsid w:val="00897657"/><w:rsid w:val="008B7E5B"/><w:rsid w:val="008D5C48"/><w:rsid w:val="00975A3A"/><w:rsid w:val="00986405"/><w:rsid w:val="00A3074D"/><w:rsid w:val="00A52D9F"/><w:rsid w:val="00AB6A98"/><w:rsid w:val="00AC4F46"/><w:rsid w:val="00B16243"/><w:rsid w:val="00B259A1"/><w:rsid w:val="00B276D3"/><w:rsid w:val="00BA00C3"/><w:rsid w:val="00BE3DBA"/><w:rsid w:val="00C461C8"/><w:rsid w:val="00C57532"/><w:rsid w:val="00C91A38"/><w:rsid w:val="00CA19DF"/><w:rsid w:val="00CC1FB4"/><w:rsid w:val="00CC479B"/><w:rsid w:val="00CF653C"/><w:rsid w:val="00D37921"/><w:rsid w:val="00DC5D5F"/><w:rsid w:val="00DE3C84"/><w:rsid w:val="00E40BC6"/><w:rsid w:val="00E6067D"/><w:rsid w:val="00E60F34"/><w:rsid w:val="00E811EF"/><w:rsid w:val="00EB07ED"/><w:rsid w:val="00ED3C78"/><w:rsid w:val="00EF0D2F"/><w:rsid w:val="00EF668C"/><w:rsid w:val="00F17D4D"/><w:rsid w:val="00F20B89"/><w:rsid w:val="00F70112"/><w:rsid w:val="00F92B76"/><w:rsid w:val="00FB32F5"/></w:rsids><m:mathPr><m:mathFont m:val="Cambria Math"/><m:brkBin m:val="before"/><m:brkBinSub m:val="--"/><m:smallFrac m:val="0"/><m:dispDef/><m:lMargin m:val="0"/><m:rMargin m:val="0"/><m:defJc m:val="centerGroup"/><m:wrapIndent m:val="1440"/><m:intLim m:val="subSup"/><m:naryLim m:val="undOvr"/></m:mathPr><w:themeFontLang w:val="en-US"/><w:clrSchemeMapping w:bg1="light1" w:t1="dark1" w:bg2="light2" w:t2="dark2" w:accent1="accent1" w:accent2="accent2" w:accent3="accent3" w:accent4="accent4" w:accent5="accent5" w:accent6="accent6" w:hyperlink="hyperlink" w:followedHyperlink="followedHyperlink"/><w:shapeDefaults><o:shapedefaults v:ext="edit" spidmax="1026"/><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout></w:shapeDefaults><w:decimalSymbol w:val=","/><w:listSeparator w:val=";"/><w14:docId w14:val="084B3D0F"/><w15:chartTrackingRefBased/><w15:docId w15:val="{DC18213E-4BA3-4B81-A2FC-77E5D997D051}"/></w:settings>`;
+const DOCX_FONTTABLE = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<w:fonts xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du"><w:font w:name="Calibri"><w:panose1 w:val="020F0502020204030204"/><w:charset w:val="CC"/><w:family w:val="swiss"/><w:pitch w:val="variable"/><w:sig w:usb0="E4002EFF" w:usb1="C000247B" w:usb2="00000009" w:usb3="00000000" w:csb0="000001FF" w:csb1="00000000"/></w:font><w:font w:name="Times New Roman"><w:panose1 w:val="02020603050405020304"/><w:charset w:val="CC"/><w:family w:val="roman"/><w:pitch w:val="variable"/><w:sig w:usb0="E0002EFF" w:usb1="C000785B" w:usb2="00000009" w:usb3="00000000" w:csb0="000001FF" w:csb1="00000000"/></w:font><w:font w:name="Calibri Light"><w:panose1 w:val="020F0302020204030204"/><w:charset w:val="CC"/><w:family w:val="swiss"/><w:pitch w:val="variable"/><w:sig w:usb0="E4002EFF" w:usb1="C000247B" w:usb2="00000009" w:usb3="00000000" w:csb0="000001FF" w:csb1="00000000"/></w:font></w:fonts>`;
+const DOCX_THEME = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Тема Office"><a:themeElements><a:clrScheme name="Стандартная"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2><a:accent1><a:srgbClr val="4472C4"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2><a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4><a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme><a:fontScheme name="Стандартная"><a:majorFont><a:latin typeface="Calibri Light" panose="020F0302020204030204"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="游ゴシック Light"/><a:font script="Hang" typeface="맑은 고딕"/><a:font script="Hans" typeface="等线 Light"/><a:font script="Hant" typeface="新細明體"/><a:font script="Arab" typeface="Times New Roman"/><a:font script="Hebr" typeface="Times New Roman"/><a:font script="Thai" typeface="Angsana New"/><a:font script="Ethi" typeface="Nyala"/><a:font script="Beng" typeface="Vrinda"/><a:font script="Gujr" typeface="Shruti"/><a:font script="Khmr" typeface="MoolBoran"/><a:font script="Knda" typeface="Tunga"/><a:font script="Guru" typeface="Raavi"/><a:font script="Cans" typeface="Euphemia"/><a:font script="Cher" typeface="Plantagenet Cherokee"/><a:font script="Yiii" typeface="Microsoft Yi Baiti"/><a:font script="Tibt" typeface="Microsoft Himalaya"/><a:font script="Thaa" typeface="MV Boli"/><a:font script="Deva" typeface="Mangal"/><a:font script="Telu" typeface="Gautami"/><a:font script="Taml" typeface="Latha"/><a:font script="Syrc" typeface="Estrangelo Edessa"/><a:font script="Orya" typeface="Kalinga"/><a:font script="Mlym" typeface="Kartika"/><a:font script="Laoo" typeface="DokChampa"/><a:font script="Sinh" typeface="Iskoola Pota"/><a:font script="Mong" typeface="Mongolian Baiti"/><a:font script="Viet" typeface="Times New Roman"/><a:font script="Uigh" typeface="Microsoft Uighur"/><a:font script="Geor" typeface="Sylfaen"/></a:majorFont><a:minorFont><a:latin typeface="Calibri" panose="020F0502020204030204"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="游明朝"/><a:font script="Hang" typeface="맑은 고딕"/><a:font script="Hans" typeface="等线"/><a:font script="Hant" typeface="新細明體"/><a:font script="Arab" typeface="Arial"/><a:font script="Hebr" typeface="Arial"/><a:font script="Thai" typeface="Cordia New"/><a:font script="Ethi" typeface="Nyala"/><a:font script="Beng" typeface="Vrinda"/><a:font script="Gujr" typeface="Shruti"/><a:font script="Khmr" typeface="DaunPenh"/><a:font script="Knda" typeface="Tunga"/><a:font script="Guru" typeface="Raavi"/><a:font script="Cans" typeface="Euphemia"/><a:font script="Cher" typeface="Plantagenet Cherokee"/><a:font script="Yiii" typeface="Microsoft Yi Baiti"/><a:font script="Tibt" typeface="Microsoft Himalaya"/><a:font script="Thaa" typeface="MV Boli"/><a:font script="Deva" typeface="Mangal"/><a:font script="Telu" typeface="Gautami"/><a:font script="Taml" typeface="Latha"/><a:font script="Syrc" typeface="Estrangelo Edessa"/><a:font script="Orya" typeface="Kalinga"/><a:font script="Mlym" typeface="Kartika"/><a:font script="Laoo" typeface="DokChampa"/><a:font script="Sinh" typeface="Iskoola Pota"/><a:font script="Mong" typeface="Mongolian Baiti"/><a:font script="Viet" typeface="Arial"/><a:font script="Uigh" typeface="Microsoft Uighur"/><a:font script="Geor" typeface="Sylfaen"/></a:minorFont></a:fontScheme><a:fmtScheme name="Стандартная"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:lumMod val="110000"/><a:satMod val="105000"/><a:tint val="67000"/></a:schemeClr></a:gs><a:gs pos="50000"><a:schemeClr val="phClr"><a:lumMod val="105000"/><a:satMod val="103000"/><a:tint val="73000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="105000"/><a:satMod val="109000"/><a:tint val="81000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:satMod val="103000"/><a:lumMod val="102000"/><a:tint val="94000"/></a:schemeClr></a:gs><a:gs pos="50000"><a:schemeClr val="phClr"><a:satMod val="110000"/><a:lumMod val="100000"/><a:shade val="100000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="99000"/><a:satMod val="120000"/><a:shade val="78000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:miter lim="800000"/></a:ln><a:ln w="12700" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:miter lim="800000"/></a:ln><a:ln w="19050" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:miter lim="800000"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad="57150" dist="19050" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="63000"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"><a:tint val="95000"/><a:satMod val="170000"/></a:schemeClr></a:solidFill><a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="93000"/><a:satMod val="150000"/><a:shade val="98000"/><a:lumMod val="102000"/></a:schemeClr></a:gs><a:gs pos="50000"><a:schemeClr val="phClr"><a:tint val="98000"/><a:satMod val="130000"/><a:shade val="90000"/><a:lumMod val="103000"/></a:schemeClr></a:gs><a:gs pos="100000"><a:schemeClr val="phClr"><a:shade val="63000"/><a:satMod val="120000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/><a:extLst><a:ext uri="{05A4C25C-085E-4340-85A3-A5531E510DB2}"><thm15:themeFamily xmlns:thm15="http://schemas.microsoft.com/office/thememl/2012/main" name="Office Theme" id="{62F939B6-93AF-4DB8-9C6B-D6C7DFDC589F}" vid="{4A3C46E8-61CC-4603-A589-7422A47A8E4A}"/></a:ext></a:extLst></a:theme>`;
+const DOCX_WEBSETTINGS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<w:webSettings xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex" xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid" xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml" xmlns:w16du="http://schemas.microsoft.com/office/word/2023/wordml/word16du" xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash" xmlns:w16sdtfl="http://schemas.microsoft.com/office/word/2024/wordml/sdtformatlock" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh w16sdtfl w16du"><w:optimizeForBrowser/><w:allowPNG/></w:webSettings>`;
+
+const DOCX_CORE = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"' +
+  ' xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"' +
+  ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+  '<dc:title>Расчет размера платы за технологическое присоединение</dc:title>' +
+  '<dc:creator>Калькулятор СТС-2027</dc:creator><cp:revision>1</cp:revision></cp:coreProperties>';
+const DOCX_APP = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"' +
+  ' xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+  '<Application>Калькулятор СТС-2027</Application></Properties>';
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* 1e-5 рубля (BigInt) → «1 888 339,58» (та же арифметика, что в recalc) */
+function rub(milli){ return fmtKop((milli + 500n) / 1000n).replace(/\u00A0/g, ' '); }
+
+/* милли-единицы (BigInt) → «0,150» / «2» */
+function qtyText(milli, dec){
+  return (Number(milli) / 1000).toFixed(dec).replace('.', ',');
+}
+
+/* абзац: rPr + jc + необязательные готовые runs */
+function para(o){
+  const sz = o.sz || 20;
+  const rpr = (o.bold ? '<w:b/><w:bCs/>' : '') +
+    '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>';
+  const jc = o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '';
+  const ind = o.ind ? '<w:ind w:firstLine="' + o.ind + '"/>' : '';
+  const runs = o.runs ||
+    (o.text ? '<w:r><w:rPr>' + rpr + '</w:rPr><w:t xml:space="preserve">' + esc(o.text) + '</w:t></w:r>' : '');
+  return '<w:p><w:pPr><w:pStyle w:val="ConsPlusNormal"/>' + ind + jc +
+    '<w:rPr>' + rpr + '</w:rPr></w:pPr>' + runs + '</w:p>';
+}
+
+/* границы ячеек: обрамление таблицы / без границ / только нижняя / только верхняя */
+function bAll(){
+  return '<w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/>' +
+    '<w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/>' +
+    '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/>' +
+    '<w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tcBorders>';
+}
+function bNone(bottom){
+  return '<w:tcBorders><w:top w:val="none" w:sz="6" w:space="0" w:color="auto"/>' +
+    '<w:left w:val="none" w:sz="6" w:space="0" w:color="auto"/>' +
+    '<w:bottom w:val="' + (bottom ? 'single' : 'none') + '" w:sz="' + (bottom ? 4 : 6) + '" w:space="0" w:color="auto"/>' +
+    '<w:right w:val="none" w:sz="6" w:space="0" w:color="auto"/></w:tcBorders>';
+}
+function bTop(){
+  return '<w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/>' +
+    '<w:left w:val="none" w:sz="6" w:space="0" w:color="auto"/>' +
+    '<w:bottom w:val="none" w:sz="6" w:space="0" w:color="auto"/>' +
+    '<w:right w:val="none" w:sz="6" w:space="0" w:color="auto"/></w:tcBorders>';
+}
+function tc(o){
+  const span = o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '';
+  return '<w:tc><w:tcPr><w:tcW w:w="' + o.w + '" w:type="dxa"/>' + span + o.borders +
+    '</w:tcPr>' + o.paras.join('') + '</w:tc>';
+}
+
+/* шапка таблицы: ширины, объединения и границы образца */
+const TBL_HEAD = '<w:tbl><w:tblPr><w:tblW w:w="15548" w:type="dxa"/>' +
+  '<w:tblInd w:w="-993" w:type="dxa"/><w:tblLayout w:type="fixed"/>' +
+  '<w:tblCellMar><w:top w:w="102" w:type="dxa"/><w:left w:w="62" w:type="dxa"/>' +
+  '<w:bottom w:w="102" w:type="dxa"/><w:right w:w="62" w:type="dxa"/></w:tblCellMar>' +
+  '<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0"/></w:tblPr>' +
+  '<w:tblGrid><w:gridCol w:w="577"/><w:gridCol w:w="727"/><w:gridCol w:w="1257"/>' +
+  '<w:gridCol w:w="394"/><w:gridCol w:w="5551"/><w:gridCol w:w="1429"/><w:gridCol w:w="414"/>' +
+  '<w:gridCol w:w="1247"/><w:gridCol w:w="1107"/><w:gridCol w:w="1645"/><w:gridCol w:w="795"/>' +
+  '<w:gridCol w:w="399"/><w:gridCol w:w="6"/></w:tblGrid>';
+
+const TR_TITLE_OPEN = '<w:tr><w:trPr><w:gridAfter w:val="2"/><w:wAfter w:w="405" w:type="dxa"/></w:trPr>';
+const TR_DATA_OPEN  = '<w:tr><w:trPr><w:gridAfter w:val="1"/><w:wAfter w:w="6" w:type="dxa"/></w:trPr>';
+const TR_SIG_OPEN   = '<w:tr><w:trPr><w:gridBefore w:val="1"/><w:gridAfter w:val="7"/>' +
+  '<w:wBefore w:w="577" w:type="dxa"/><w:wAfter w:w="5613" w:type="dxa"/></w:trPr>';
+
+const ROW_TITLE = TR_TITLE_OPEN +
+  tc({w:15143, span:'11', borders:bNone(), paras:[
+    para({jc:'center', text:'Расчет'}),
+    para({jc:'center', text:'размера платы за технологическое присоединение'})
+  ]}) + '</w:tr>';
+
+const ROW_SUBTITLE = TR_TITLE_OPEN +
+  tc({w:15143, span:'11', borders:bNone(), paras:[
+    para({jc:'center', ind:283, text:'Стоимость мероприятий, осуществляемых для технологического присоединения энергопринимающих устройств заявителя к электрическим сетям:'})
+  ]}) + '</w:tr>';
+
+/* заголовки колонок: при льготном расчёте (только С0) ставка уже с НДС —
+   в колонках 3 и 7 пишем «(с учетом НДС)», в стандартном — «(без НДС)» */
+function rowHeader(c0){
+  const sizeText = 'Размер (рублей за присоединение, рублей за км, рублей за штуку, рублей за кВт, рублей за точку учета)' +
+    (c0 ? ' (с учетом НДС)' : ' (без НДС)');
+  const costText = c0 ? 'Стоимость, рублей (с учетом НДС)' : 'Стоимость, рублей (без НДС)';
+  return TR_DATA_OPEN +
+  tc({w:1304, span:'2', borders:bAll(), paras:[para({jc:'center', sz:16, text:'Обозначение стандартизированной тарифной ставки'})]}) +
+  tc({w:7202, span:'3', borders:bAll(), paras:[para({jc:'center', text:'Наименование стандартизированной тарифной ставки'})]}) +
+  tc({w:1843, span:'2', borders:bAll(), paras:[para({jc:'center', sz:16, text:sizeText})]}) +
+  tc({w:1247, borders:bAll(), paras:[para({jc:'center', sz:16, text:'Длина воздушной и (или) кабельной линии электропередачи, км'})]}) +
+  tc({w:1107, borders:bAll(), paras:[para({jc:'center', sz:16, text:'Максимальная мощность, кВт'})]}) +
+  tc({w:1645, borders:bAll(), paras:[para({jc:'center', sz:16, text:'Количество пунктов секционирования и (или) точек учета электрической энергии, штук'})]}) +
+  tc({w:1194, span:'2', borders:bAll(), paras:[para({jc:'center', sz:16, text:costText})]}) +
+  '</w:tr>';
+}
+
+const EMPTY_P = para({});
+const ROW_GAP = TR_SIG_OPEN +
+  tc({w:9358, span:'5', borders:bNone(true), paras:[EMPTY_P]}) + '</w:tr>';
+
+const ROW_SIG1 = TR_SIG_OPEN +
+  tc({w:1984, span:'2', borders:bNone(true), paras:[para({sz:16, text:'(должность)'})]}) +
+  tc({w:394, borders:bNone(), paras:[EMPTY_P]}) +
+  tc({w:6980, span:'2', borders:bNone(true), paras:[EMPTY_P]}) + '</w:tr>';
+
+const ROW_SIG2 = TR_SIG_OPEN +
+  tc({w:1984, span:'2', borders:bTop(), paras:[para({jc:'center', sz:16, text:'(подпись)'})]}) +
+  tc({w:394, borders:bNone(), paras:[EMPTY_P]}) +
+  tc({w:6980, span:'2', borders:bTop(), paras:[para({jc:'center', sz:16, text:'(фамилия, имя, отчество (при наличии)'})]}) + '</w:tr>';
+
+const SECT_PR = '<w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>' +
+  '<w:pgMar w:top="0" w:right="709" w:bottom="49" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>' +
+  '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>';
+
+/* строка данных: код / наименование / размер / км / кВт / шт.-точки / стоимость */
+function rateRow(item){
+  const r = item.r;
+  let km = '', kw = '', pcs = '';
+  if (item.milli != null){
+    if (r.unit === 'km') km = qtyText(item.milli, 3);
+    else if (r.unit === 'kw') kw = qtyText(item.milli, 2);
+    else if (r.unit === 'pcs' || r.unit === 'point') pcs = qtyText(item.milli, 0);
+  }
+  return TR_DATA_OPEN +
+    tc({w:1304, span:'2', borders:bAll(), paras:[para({jc:'both', text:r.code})]}) +
+    tc({w:7202, span:'3', borders:bAll(), paras:[para({jc:'both', text:r.desc})]}) +
+    tc({w:1843, span:'2', borders:bAll(), paras:[para({text:fmtKop(BigInt(r.kop)).replace(/\u00A0/g, ' ')})]}) +
+    tc({w:1247, borders:bAll(), paras:[para({text:km})]}) +
+    tc({w:1107, borders:bAll(), paras:[para({text:kw})]}) +
+    tc({w:1645, borders:bAll(), paras:[para({text:pcs})]}) +
+    tc({w:1194, span:'2', borders:bAll(), paras:[para({text:rub(item.costMilli)})]}) +
+    '</w:tr>';
+}
+
+/* итоговая строка: у образца «P станд.ст = … рублей с НДС» (сумма × 1,22);
+   льготный расчёт по С0 — адаптация: «P = … рублей (НДС включён в льготную ставку)» */
+function totalRuns(d){
+  if (d.stdUsed){
+    /* итог = сумма без НДС × 1,22, округление до копеек — формула как в recalc */
+    const total = fmtKop((d.Pv * 122n + 50000n) / 100000n).replace(/\u00A0/g, ' ');
+    return '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">P </w:t></w:r>' +
+      '<w:r><w:rPr><w:b/><w:bCs/><w:vertAlign w:val="subscript"/></w:rPr><w:t>станд.ст</w:t></w:r>' +
+      '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve"> = </w:t></w:r>' +
+      '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>' + total + '</w:t></w:r>' +
+      '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve"> рублей с НДС</w:t></w:r>';
+  }
+  return '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">P = </w:t></w:r>' +
+    '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>' + rub(d.Pw) + '</w:t></w:r>' +
+    '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve"> рублей (НДС включён в льготную ставку)</w:t></w:r>';
+}
+
+/* сбор выбранных ставок текущего расчёта (та же логика, что в recalc) */
+function collectDocData(){
+  const cat2 = document.querySelector('input[name="cat"]:checked').value === '2';
+  const items = [];
+  let Pv = 0n, Pw = 0n;
+  rows.forEach(cell => {
+    const r = cell.r;
+    if (!cell.pick.checked) return;
+    if (r.unit === 'once'){
+      const add = BigInt(r.kop) * 1000n;
+      if (r.vat) Pw += add; else Pv += add;
+      items.push({r, milli:null, costMilli:add});
+      return;
+    }
+    const u = (r.max == null) ? UNITS[r.unit] : Object.assign({}, UNITS[r.unit], { max: r.max });
+    const res = parseQty(cell.qty.value, u);
+    if (res.error || res.milli === 0n) return;
+    const mult = (cat2 && r.g === 'C3') ? 2n : 1n;
+    const add = BigInt(r.kop) * res.milli * mult;
+    if (r.vat) Pw += add; else Pv += add;
+    items.push({r, milli:res.milli, costMilli:add});
+  });
+  return {items, Pv, Pw, stdUsed: Pv > 0n};
+}
+
+function buildDocumentXml(d){
+  const dataRows = d.items.map(rateRow).join('');
+  const total = '<w:tr><w:trPr><w:trHeight w:val="234"/></w:trPr>' +
+    tc({w:15548, span:'13', borders:bAll(), paras:[para({runs: totalRuns(d)})]}) + '</w:tr>';
+  return DOC_OPEN + '<w:body>' +
+    para({jc:'right', sz:16}) +
+    para({jc:'right', text:'Приложение'}) +
+    para({jc:'right', text:'к договору ________ от  ___.______________.20______ г'}) +
+    TBL_HEAD + ROW_TITLE + ROW_SUBTITLE + rowHeader(!d.stdUsed) + dataRows + total +
+    ROW_GAP + ROW_SIG1 + ROW_SIG2 + '</w:tbl>' +
+    para({jc:'center'}) + SECT_PR + '</w:body></w:document>';
+}
+
+/* ══ минимальный ZIP-писатель (CRC32 + STORE; Word открывает без распаковки) ══ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c;
+  }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files){
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const f of files){
+    const nameB = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const lh = new Uint8Array(30 + nameB.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+    dv.setUint16(10, dosTime, true); dv.setUint16(12, dosDate, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, f.data.length, true); dv.setUint32(22, f.data.length, true);
+    dv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30);
+    chunks.push(lh, f.data);
+    const ce = new Uint8Array(46 + nameB.length);
+    const cv = new DataView(ce.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, f.data.length, true); cv.setUint32(24, f.data.length, true);
+    cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true);
+    ce.set(nameB, 46);
+    central.push(ce);
+    offset += lh.length + f.data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return [...chunks, ...central, eocd];
+}
+
+function buildDocxFiles(docXml){
+  const enc = new TextEncoder();
+  const B = s => enc.encode(s);
+  return [
+    {name:'[Content_Types].xml', data:B(DOCX_CT)},
+    {name:'_rels/.rels', data:B(DOCX_RELS)},
+    {name:'docProps/core.xml', data:B(DOCX_CORE)},
+    {name:'docProps/app.xml', data:B(DOCX_APP)},
+    {name:'word/document.xml', data:B(docXml)},
+    {name:'word/_rels/document.xml.rels', data:B(DOCX_RELS_DOC)},
+    {name:'word/styles.xml', data:B(DOCX_STYLES)},
+    {name:'word/settings.xml', data:B(DOCX_SETTINGS)},
+    {name:'word/fontTable.xml', data:B(DOCX_FONTTABLE)},
+    {name:'word/theme/theme1.xml', data:B(DOCX_THEME)},
+    {name:'word/webSettings.xml', data:B(DOCX_WEBSETTINGS)}
+  ];
+}
+
+function downloadDocx(files, filename){
+  const blob = new Blob(makeZip(files),
+    {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function syncDocxBtn(hasData, hasErrors){
+  const b = document.getElementById('docxBtn');
+  b.disabled = hasErrors || !hasData;
+  b.title = b.disabled ? 'Отметьте ставки для расчёта' : 'Сформировать приложение к договору (.docx)';
+}
+
+document.getElementById('docxBtn').addEventListener('click', () => {
+  const msg = document.getElementById('docxMsg');
+  const d = collectDocData();
+  if (!d.items.length){
+    msg.textContent = 'Отметьте ставки для расчёта — документ формируется по выбранным ставкам.';
+    return;
+  }
+  const now = new Date();
+  const fn = 'Расчет платы за техприсоединение от ' +
+    now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0') + '.docx';
+  downloadDocx(buildDocxFiles(buildDocumentXml(d)), fn);
+  msg.textContent = 'Документ сформирован: ' + fn;
+});
+
+/* ══ События ══ */
+groupsRoot.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.role === 'qty') recalc(true, e.target.dataset.i);
+});
+groupsRoot.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.role === 'pick') recalc(false);
+});
+document.querySelectorAll('input[name="cat"]').forEach(r => r.addEventListener('change', () => recalc(false)));
+
+/* Сброс к начальному состоянию */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  rows.forEach(cell => {
+    cell.pick.checked = false;
+    if (cell.qty){
+      cell.qty.value = '0';
+      cell.qty.classList.remove('invalid'); cell.qty.removeAttribute('aria-invalid');
+      cell.err.hidden = true; cell.err.textContent = '';
+    }
+  });
+  document.querySelector('input[name="cat"][value="3"]').checked = true;
+  const f = document.getElementById('filter'); f.value = '';
+  applyFilter('');
+  document.getElementById('docxMsg').textContent = '';
+  recalc(false);
+  document.getElementById('resultPanel').scrollIntoView({block:'nearest'});
+});
+
+/* ══ Поиск ставки ══ */
+function norm(s){ return s.toLowerCase().replace(/с/g,'c').replace(/\u00A0/g,' '); }
+function applyFilter(q){
+  q = norm(q.trim());
+  for (const gKey of Object.keys(GROUPS)){
+    const det = groupsRoot.querySelector('details[data-g="' + gKey + '"]');
+    let any = false;
+    det.querySelectorAll('.rate').forEach(row => {
+      const i = row.querySelector('[data-role="pick"]').dataset.i;
+      const r = RATES[i];
+      const hay = norm(r.code + ' ' + r.volt + ' ' + r.desc);
+      const show = q === '' || hay.includes(q);
+      row.hidden = !show;
+      if (show) any = true;
+    });
+    det.hidden = q !== '' && !any;
+    if (q !== '') det.open = any;
+    else det.open = !!GROUPS[gKey].open;
+  }
+}
+document.getElementById('filter').addEventListener('input', e => applyFilter(e.target.value));
+
+recalc(false);
+</script>
+</body>
+</html>
